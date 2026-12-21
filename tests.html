@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Value finder tests</title><link rel="stylesheet" href="style.css"></head>
+<body><main><h1 id="summary">Running</h1><ul id="list"></ul></main>
+<script src="logic.js"></script>
+<script>
+"use strict";
+const R = window.Rewards, by = id => R.CATALOGUE.find(o => o.id === id);
+const same = (a, b) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`got ${JSON.stringify(a)}, expected ${JSON.stringify(b)}`); };
+const throws = f => { try { f(); } catch { return; } throw new Error("expected an error"); };
+const m = (points, o = {}) => ({ points, expiring: 0, expiresIn: 1, monthly: 0, ...o });
+const tests = {
+  "Points are used in whole steps": () => { const q = R.quote(by("credit"), 1499); same([q.used, q.net], [1000, 200]); },
+  "The fee is taken off the value": () => same(R.quote(by("fashion"), 1000).net, 201),
+  "Below the minimum buys nothing": () => { same(R.quote(by("flight"), 7999), null); same(R.quote(by("flight"), 8000).net, 3801); },
+  "A product can only be taken once": () => same(R.quote(by("buds"), 20000).used, 6500),
+  "The highest value comes first": () => same(R.rank(7200).map(q => q.option.id), ["buds", "fashion", "grocery", "credit"]),
+  "A tie keeps more points": () => { const o = { min: 1, fee: 0, one: true, value: 50 }; same(R.rank(100, [{ ...o, id: "a", step: 90 }, { ...o, id: "b", step: 60 }])[0].option.id, "b"); },
+  "Nothing affordable gives an empty list": () => same(R.rank(499), []),
+  "Locked rewards show the points still needed": () => { const l = R.locked(1900)[0]; same([l.option.id, l.short], ["grocery", 100]); },
+  "Waiting is suggested when a better reward is close": () => { const w = R.waitFor(m(7200, { monthly: 900 })); same([w.month, w.quote.option.id], [1, "flight"]); },
+  "Waiting is never suggested past expiry": () => same(R.waitFor(m(7200, { monthly: 900, expiring: 1500, expiresIn: 1 })), null),
+  "No waiting advice when no points are being earned": () => same(R.waitFor(m(7200)), null),
+  "Expiring points are spent first": () => { const n = R.redeem(m(7200, { expiring: 1500 }), R.quote(by("credit"), 1000)); same([n.points, n.expiring], [6200, 500]); },
+  "Spending more than the balance is refused": () => throws(() => R.redeem(m(500), R.quote(by("credit"), 1000))),
+  "Bad input is explained": () => { same(R.checkMember(m(100)), ""); for (const bad of [m(-1), m(1.5), m(NaN), m(100, { expiring: 200 }), m(100, { expiring: 50, expiresIn: 0 })]) if (!R.checkMember(bad)) throw new Error("accepted " + JSON.stringify(bad)); },
+  "The top choice is never beaten, for any balance up to 50,000": () => { for (let p = 0; p <= 50000; p += 50) { const list = R.rank(p); for (const o of R.CATALOGUE) { const q = R.quote(o, p); if (q && q.net > list[0].net) throw new Error("at " + p); } } },
+};
+let failed = 0;
+for (const [name, run] of Object.entries(tests)) {
+  const li = document.createElement("li");
+  try { run(); li.textContent = "Pass: " + name; li.className = "pass"; } catch (e) { failed++; li.textContent = `FAIL: ${name} (${e.message})`; li.className = "fail"; }
+  document.getElementById("list").append(li);
+}
+const total = Object.keys(tests).length;
+document.getElementById("summary").textContent = `${total - failed} of ${total} tests passed`;
+</script></body></html>

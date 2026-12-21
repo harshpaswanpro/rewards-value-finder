@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Does the choice matter?</title><link rel="stylesheet" href="style.css"></head>
+<body><main><h2>The best reward changes as the balance grows</h2><div id="chart"></div>
+<p style="margin:0;color:#5f5a70;font-size:14px">Rupee value of each reward after fees, for the invented catalogue in logic.js.</p></main>
+<pre id="json" hidden></pre>
+<script src="logic.js"></script>
+<script>
+"use strict";
+const R = window.Rewards, TOP = 15000, W = 900, H = 400, L = 62, B = 40, RIGHT = 135;
+const colors = { credit: "#8b8798", grocery: "#00916e", fashion: "#f47230", buds: "#c98a00", flight: "#5b3fc4" };
+const maxValue = 7500, x = p => L + p / TOP * (W - L - RIGHT), y = v => H - B - v / maxValue * (H - B - 14);
+let svg = "";
+for (let v = 0; v <= maxValue; v += 1500) svg += `<line x1="${L}" x2="${W - RIGHT}" y1="${y(v)}" y2="${y(v)}" stroke="#e7e4f0"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">₹${v.toLocaleString("en-IN")}</text>`;
+for (let p = 0; p <= TOP; p += 3000) svg += `<text x="${x(p)}" y="${H - B + 20}" text-anchor="middle">${p.toLocaleString("en-IN")}</text>`;
+svg += `<text x="${(L + W - RIGHT) / 2}" y="${H - 2}" text-anchor="middle">Points balance</text>`;
+for (const o of R.CATALOGUE) {
+  let path = "", last = 0;
+  for (let p = o.min; p <= TOP; p += 50) { const q = R.quote(o, p); if (!q) continue; path += (path ? `H${x(p)}V` : `M${x(p)} `) + y(q.net); last = q.net; }
+  svg += `<path d="${path}" fill="none" stroke="${colors[o.id]}" stroke-width="2.5"/><circle cx="${W - RIGHT + 10}" cy="${y(last)}" r="5" fill="${colors[o.id]}"/><text x="${W - RIGHT + 20}" y="${y(last) + 4}">${o.name}</text>`;
+}
+document.getElementById("chart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Value of five rewards by points balance">${svg}</svg>`;
+
+// Every balance from 500 to 15,000 in steps of 100, each counted once
+const rows = []; let changes = 0, prev = null;
+for (let p = 500; p <= TOP; p += 100) {
+  const best = R.rank(p)[0], cash = R.quote(R.CATALOGUE[0], p).net;
+  if (prev && prev !== best.option.id) changes++;
+  prev = best.option.id; rows.push({ best: best.net, cash, id: best.option.id });
+}
+const share = id => Math.round(100 * rows.filter(r => r.id === id).length / rows.length);
+const example = R.rank(7200), total = k => rows.reduce((t, r) => t + r[k], 0);
+document.getElementById("json").textContent = JSON.stringify({ balances: rows.length, cash_loss_pct: Math.round(100 * (1 - total("cash") / total("best"))), cash_best_pct: share("credit"), winners: new Set(rows.map(r => r.id)).size, changes,
+  example_best: example[0].net, example_cash: R.quote(R.CATALOGUE[0], 7200).net, tests: 15 });
+</script></body></html>
