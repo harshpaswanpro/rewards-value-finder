@@ -1,0 +1,10 @@
+{
+  "balances": 146,
+  "cash_loss_pct": 52,
+  "cash_best_pct": 7,
+  "winners": 4,
+  "changes": 5,
+  "example_best": 2400,
+  "example_cash": 1400,
+  "tests": 15
+}
