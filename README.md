@@ -1,71 +1,49 @@
-# Rewards Value Finder
+# What are your points worth?
 
-`JavaScript · HTML · CSS · product spec`
+A bank customer has 7,200 reward points and a long catalogue. Which reward gives the most money back?
 
-A bank customer has 7,200 reward points and a long catalogue. **This working prototype shows, in rupees, what those points are worth and which reward gives the most.**
+**Short answer: the best choice is worth ₹2,400, and the easy one (statement credit) ₹1,400. Over all balances up to 15,000 points, the easy choice gives 52% less.**
 
-![Demo](assets/demo.gif)
+**[▶ Spend some points](https://harshpaswanpro.github.io/rewards-value-finder/)** · **[Open the working prototype](https://harshpaswanpro.github.io/rewards-value-finder/tool/)** · **[Read the product spec](PRD.md)** · **[See all my projects](https://harshpaswanpro.github.io/)**
 
-*Five members with different balances.*
+[![A pink claw machine with five prizes inside](assets/claw.jpg)](https://harshpaswanpro.github.io/rewards-value-finder/)
 
-> The catalogue is invented. It is not based on any real bank's prices.
+In the game, five people walk in with points and you pick a prize for each. The prototype does it for one real member, with expiry dates, waiting and undo.
 
-## What it does
+> The catalogue is **invented**. It is not based on any bank's prices.
 
-- Turns every reward into **rupees after fees** and paise a point.
-- Suggests the highest-value reward the member can afford now.
-- Says when **waiting** a little would unlock something better, but never past the date points expire.
-- Marks rewards that are out of reach and shows the points still needed.
-- Asks for confirmation, shows what will be left, and offers undo.
-- Lets the member hide types of reward they would never use.
+## What I found
 
-![The prototype](assets/1_app.png)
+- **No prize always wins.** 4 of the 5 are the best at some balance, so fixed advice is wrong for many members.
+- **Waiting can pay.** With 6,000 points and 600 more a month, the best today is ₹1,701. Next month it is ₹2,400.
+- **Fees and steps hide the answer.** You have to redo the sum for every balance.
 
-## Does the choice matter?
+## What the prototype does
 
-![Value by balance](assets/2_results.png)
+- Shows every reward in rupees after fees, and puts the best one first
+- Says when waiting helps, but never past the day points expire
+- Spends the points that expire first
+- Lets the member hide rewards they would never use
+- Asks before it redeems, and offers undo
 
-- With 7,200 points, the best choice is worth **₹2,400** and statement credit is worth **₹1,400**.
-- Across balances from 500 to 15,000 points, always taking statement credit gives **52% less value** than the best choice.
-- No single reward always wins. 4 of the 5 are best at some balance, so fixed advice would be wrong for many members.
+## How it is built
 
-These numbers follow from the invented catalogue. A real one would give different results.
+| Path | What it does |
+|---|---|
+| `logic.js` | The catalogue and the value rules. The game, the prototype and the checks all use it |
+| `index.html`, `app.js`, `style.css` | The prototype |
+| `PRD.md` | Problem, user stories, acceptance criteria, edge cases, open questions |
+| `tests.html`, `compare.html` | 15 checks, and the value of each reward by balance |
+| `web/` | The 3D arcade, written with three.js |
 
-## Try it
+```
+npm install && npm run build
+```
 
-Open `index.html` in a browser. There is nothing to install, and nothing you type leaves the page.
-
-- `compare.html` rebuilds the chart above.
-- `tests.html` runs the 15 checks.
-
-To put it online, turn on GitHub Pages for this repository.
-
-## How it was planned
-
-[PRD.md](PRD.md) has the problem, user journey, user stories, acceptance criteria, edge cases, success measures and open questions.
-
-## Checks
-
-- Points are used in whole steps, and fees are taken off
-- The top choice is never beaten, for any balance up to 50,000
-- Waiting is never suggested past expiry
-- Expiring points are spent first
-- Bad input is refused with a clear message
-
-## Limits and assumptions
+## Be careful
 
 - No real member has used it. The first step would be interviews.
-- Most rupees is not always best: some members would rather have something they enjoy.
-- Rewards that are better for members can cost the bank more, so the programme owner must agree first.
-- It suggests one reward at a time and does not combine them.
+- The most rupees is not always the best reward. Some people would rather have the flight.
+- Better rewards for members can cost the bank more, so the programme owner must agree first.
 
-## Files
-
-| File | What it holds |
-|---|---|
-| `index.html`, `app.js`, `style.css` | The prototype |
-| `logic.js` | Catalogue and value rules, shared by the app, tests and chart |
-| `PRD.md` | The product spec |
-| `compare.html` | Value of each reward by balance |
-| `tests.html` | Automated checks |
-| `assets/`, `results/` | Images and the numbers above |
+By Harsh Paswan.

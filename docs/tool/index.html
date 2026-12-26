@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rewards Value Finder</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>Rewards Value Finder</h1><p>Prototype with an invented catalogue</p></header>
+<main>
+  <form id="member">
+    <label>Points balance<input id="points" type="number" min="0" step="1" required></label>
+    <label>Points expiring<input id="expiring" type="number" min="0" step="1" required></label>
+    <label>Months until they expire<input id="expiresIn" type="number" min="1" max="36" step="1"></label>
+    <label>Points earned a month<input id="monthly" type="number" min="0" step="1" required></label>
+    <fieldset id="kinds"><legend>Show me</legend></fieldset>
+  </form>
+  <p id="message" role="alert"></p>
+  <section id="best" aria-live="polite"></section>
+  <section id="others"></section>
+</main>
+<script src="logic.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
